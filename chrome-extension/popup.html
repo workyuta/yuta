@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LINE User Extractor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      width: 350px;
+      background: #f5f5f5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #00B900 0%, #00a000 100%);
+      color: white;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .content {
+      padding: 16px;
+    }
+
+    .section {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 16px;
+      background: #00B900;
+      border-radius: 2px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #00B900;
+    }
+
+    .help-text {
+      font-size: 11px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #e3f2fd;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    .status-bar.running {
+      background: #fff3e0;
+    }
+
+    .status-bar.success {
+      background: #e8f5e9;
+    }
+
+    .status-bar.error {
+      background: #ffebee;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 12px;
+      background: #f9f9f9;
+      border-radius: 4px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      color: #00B900;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #00B900;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #00a000;
+    }
+
+    .btn-primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .btn-danger {
+      background: #f44336;
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #d32f2f;
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-group .btn {
+      flex: 1;
+    }
+
+    .log-container {
+      max-height: 120px;
+      overflow-y: auto;
+      background: #1e1e1e;
+      border-radius: 4px;
+      padding: 8px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 11px;
+      color: #d4d4d4;
+    }
+
+    .log-entry {
+      padding: 2px 0;
+      border-bottom: 1px solid #333;
+    }
+
+    .log-entry:last-child {
+      border-bottom: none;
+    }
+
+    .log-time {
+      color: #6a9955;
+    }
+
+    .log-message {
+      color: #dcdcaa;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 11px;
+      color: #999;
+    }
+
+    .footer a {
+      color: #00B900;
+      text-decoration: none;
+    }
+
+    .warning {
+      background: #fff3e0;
+      border-left: 4px solid #ff9800;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #e65100;
+      margin-bottom: 12px;
+      border-radius: 0 4px 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>LINE User Extractor</h1>
+    <p>既読/未読ステータス抽出ツール</p>
+  </div>
+
+  <div class="content">
+    <div class="section">
+      <div class="section-title">GAS設定</div>
+      <div class="form-group">
+        <label for="gasUrl">GASウェブアプリURL</label>
+        <input type="text" id="gasUrl" placeholder="https://script.google.com/macros/s/xxx/exec">
+        <p class="help-text">Google Apps ScriptをデプロイしたURL</p>
+      </div>
+      <button class="btn btn-secondary" id="saveSettings">設定を保存</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">抽出設定</div>
+      <div class="form-group">
+        <label for="batchSize">バッチサイズ</label>
+        <input type="number" id="batchSize" value="50" min="10" max="200">
+        <p class="help-text">何人ごとにGASへ送信するか</p>
+      </div>
+      <div class="form-group">
+        <label for="scrollDelay">スクロール待機時間（秒）</label>
+        <input type="text" id="scrollDelay" value="1.0-3.0">
+        <p class="help-text">最小-最大（ランダム）</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">ステータス</div>
+      <div class="status-bar" id="statusBar">
+        準備完了
+      </div>
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-value" id="extractedCount">0</div>
+          <div class="stat-label">抽出済み</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="sentCount">0</div>
+          <div class="stat-label">送信済み</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="btn-group">
+        <button class="btn btn-primary" id="startBtn">抽出開始</button>
+        <button class="btn btn-danger" id="stopBtn" style="display: none;">停止</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">ログ</div>
+      <div class="log-container" id="logContainer">
+        <div class="log-entry">
+          <span class="log-time">[準備完了]</span>
+          <span class="log-message">抽出を開始してください</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="warningMessage" class="warning" style="display: none;">
+      LINE Official Account Managerのページで実行してください
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>LINE User Read Status Tool v1.0</p>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
